@@ -1,0 +1,23 @@
+---
+import { getCollection } from "astro:content";
+import Layout from "../layouts/Layout.astro";
+
+const { slug } = Astro.props;
+const files = import.meta.glob("../visuals/*.html", {
+  query: "?raw",
+  import: "default",
+  eager: true,
+});
+const html = files[`../visuals/${slug.replaceAll("/", "__")}.html`] as string | undefined;
+const entry = (await getCollection("guides")).find((guide) => guide.slug === slug);
+// A vault guide with no visual page yet still shows its text.
+const rendered = !html && entry ? await entry.render() : undefined;
+const title = entry?.data.title ?? slug.replaceAll("-", " ");
+---
+
+<Layout title={title}>
+  <section class="doc">
+    <Fragment set:html={html} />
+    {rendered && <rendered.Content />}
+  </section>
+</Layout>

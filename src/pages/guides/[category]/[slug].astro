@@ -1,74 +1,17 @@
 ---
 import { getCollection } from "astro:content";
-import DocsLayout from "../../../layouts/DocsLayout.astro";
-import PageHeader from "../../../components/PageHeader.astro";
+import MockDoc from "../../../components/MockDoc.astro";
 
 export async function getStaticPaths() {
-  // Top-level guides only (category/slug). Nested guides — zero-to-hero/roadmap-by-year/*
-  // — get their own route so they don't collide with their container page, and
-  // roadmap-by-year itself is a card index, not rendered markdown.
   const entries = await getCollection(
     "guides",
     (entry) => entry.slug.split("/").length === 2 && entry.slug !== "zero-to-hero/roadmap-by-year"
   );
-  return entries.map((entry) => {
-    const [category, slug] = entry.slug.split("/");
-    return { params: { category, slug }, props: { entry } };
+  return entries.map(({ slug }) => {
+    const [category, name] = slug.split("/");
+    return { params: { category, slug: name }, props: { slug } };
   });
 }
-
-const { entry } = Astro.props;
-const { Content, headings } = await entry.render();
-
-// The page owns the title, so the markdown's own lede heading has to give way.
-// Some vault guides repeat the title in it; others use `#` as their section
-// marker all the way down. Both cases have to land on one visible h1.
-const norm = (s: string) =>
-  s
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, " ")
-    .trim();
-const lead = headings[0];
-const leadRepeatsTitle = !!lead && norm(lead.text) === norm(entry.data.title);
-const body = leadRepeatsTitle ? headings.slice(1) : headings;
-
-const updated = entry.data.updated.toLocaleDateString("en-US", {
-  year: "numeric",
-  month: "long",
-  day: "numeric",
-  // Frontmatter dates are UTC midnight; formatting them locally renders
-  // the previous day anywhere west of UTC.
-  timeZone: "UTC",
-});
-const meta = `${entry.data.readTime} · by ${entry.data.author.name} · updated ${updated}`;
 ---
 
-<DocsLayout title={entry.data.title} headings={body} updated={entry.data.updated}>
-  <PageHeader title={entry.data.title} meta={meta} tags={entry.data.tags} />
-
-  <div class:list={["prose", "guide-body", { "guide-body--drop-lead": leadRepeatsTitle }]}>
-    <Content />
-  </div>
-</DocsLayout>
-
-<style>
-  /* A guide that opens on a section heading shouldn't draw a second rule
-     immediately under the page head's. */
-  .guide-body.prose > :global(h2:first-child) {
-    margin-top: 0;
-    padding-top: 0;
-    border-top: none;
-  }
-
-  /* The lede heading only repeats what the page head already says. */
-  .guide-body.prose.guide-body--drop-lead > :global(h2:first-child) {
-    display: none;
-  }
-
-  /* With it hidden, whatever follows becomes the first thing on the page. */
-  .guide-body.prose.guide-body--drop-lead > :global(h2:first-child + *) {
-    margin-top: 0;
-    padding-top: 0;
-    border-top: none;
-  }
-</style>
+<MockDoc slug={Astro.props.slug} />

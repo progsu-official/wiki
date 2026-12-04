@@ -1,6 +1,5 @@
 ---
 import { NAV_LINKS } from "../consts";
-import ThemeToggle from "./ThemeToggle.astro";
 import SocialRow from "./SocialRow.astro";
 
 const currentPath = Astro.url.pathname;
@@ -82,8 +81,6 @@ function isActive(href: string): boolean {
       </button>
 
       <span class="navbar__rule" aria-hidden="true"></span>
-
-      <ThemeToggle />
 
       <div class="navbar__social">
         <SocialRow compact />

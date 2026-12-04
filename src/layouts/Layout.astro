@@ -2,28 +2,50 @@
 import "@fontsource-variable/inter";
 import "@fontsource-variable/jetbrains-mono";
 import "../styles/global.css";
+import "../styles/redesign.css";
 
-import Navbar from "../components/Navbar.astro";
+import { getCollection } from "astro:content";
 import SiteSearch from "../components/SiteSearch.astro";
 import { SITE_TITLE, SITE_DESCRIPTION } from "../consts";
 
 interface Props {
   title: string;
   description?: string;
-  /** Widens the content container from 688px to 1104px. */
-  wide?: boolean;
-  /** Drops the container entirely, for full-bleed landing pages. */
-  fullBleed?: boolean;
+  /** Narrows the main column beside the events rail. */
+  side?: boolean;
+  /** Adds the right hand events rail. */
+  rail?: boolean;
 }
 
-const { title, description = SITE_DESCRIPTION, wide = false, fullBleed = false } = Astro.props;
+const { title, description = SITE_DESCRIPTION, side = false, rail = false } = Astro.props;
 
+const guides = await getCollection("guides");
+const browse = [
+  ["zero-to-hero", "star"],
+  ["career", "laptop"],
+  ["technical", "code"],
+  ["networking", "mug"],
+  ["misc", "floppy"],
+].map(([slug, art]) => ({
+  slug,
+  art,
+  count: guides.filter((g) => g.data.category === slug && g.slug !== "zero-to-hero/roadmap-by-year")
+    .length,
+}));
+const events = [
+  { name: "hacklanta '26", when: "oct 9 to 11", href: "https://hacklanta.dev" },
+  {
+    name: "fall kickoff carnival",
+    when: "sep 17 · 5:30 pm · urban life lobby",
+    href: "https://members.progsu.com/events/fall-kickoff-carnival",
+  },
+];
 const pageTitle = title === SITE_TITLE ? title : `${title} | ${SITE_TITLE}`;
 const canonical = new URL(Astro.url.pathname, Astro.site ?? "https://wiki.progsu.com");
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang="en" class="dark">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -39,32 +61,62 @@ const canonical = new URL(Astro.url.pathname, Astro.site ?? "https://wiki.progsu
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={pageTitle} />
     <meta name="twitter:description" content={description} />
-
-    {/* Runs before first paint so the page never flashes the wrong theme. */}
-    <script is:inline>
-      (function () {
-        try {
-          var stored = localStorage.getItem("progsu-theme");
-          var dark = stored
-            ? stored === "dark"
-            : window.matchMedia("(prefers-color-scheme: dark)").matches;
-          document.documentElement.classList.toggle("dark", dark);
-        } catch (e) {}
-      })();
-    </script>
   </head>
 
   <body>
-    <Navbar />
+    <a href="#main-content" class="skip-link">skip to content</a>
+    <div class="top">
+      <b><a href="/">progsu wiki</a></b>
+      <span>
+        <a href="/">home</a> &nbsp;&nbsp; <a href="/guides">guides</a> &nbsp;&nbsp;
+        <a href="/events">events</a> &nbsp;&nbsp; <a href="https://progsu.com">progsu.com</a>
+        <button type="button" id="nav-search-open">search</button>
+      </span>
+    </div>
 
-    <main
-      id="main-content"
-      class:list={["layout-main", { "layout-main--wide": wide, "layout-main--bleed": fullBleed }]}
-    >
-      <slot />
-    </main>
+    <div class:list={["grid", { reading: !side && !rail }]}>
+      <aside class="l">
+        <h2>browse</h2>
+        <nav>
+          {
+            browse.map((topic) => (
+              <a href={`/guides/${topic.slug}`}>
+                <span>
+                  <img src={`/art/${topic.art}.png`} alt="" />
+                  {topic.slug.replaceAll("-", " ")}
+                </span>
+                <small>{topic.count}</small>
+              </a>
+            ))
+          }
+        </nav>
+      </aside>
+      <main id="main-content">
+        <slot />
+      </main>
+      {
+        rail && (
+          <aside class="r">
+            <h2>progsu events</h2>
+            {events.map((event) => (
+              <a class="card" href={event.href}>
+                <b>{event.name}</b>
+                <small>{event.when}</small>
+              </a>
+            ))}
+            <a class="btn" href="/events">
+              all events →
+            </a>
+          </aside>
+        )
+      }
+    </div>
 
     <SiteSearch />
+
+    <script>
+      import "../scripts/guide-extras.js";
+    </script>
 
     <div
       class="kbd-modal-backdrop"
@@ -87,39 +139,6 @@ const canonical = new URL(Astro.url.pathname, Astro.site ?? "https://wiki.progsu
         <button class="kbd-modal__close" type="button" id="kbd-modal-close">close</button>
       </div>
     </div>
-
-    <style>
-      body {
-        display: flex;
-        flex-direction: column;
-        min-height: 100vh;
-      }
-
-      .layout-main {
-        flex: 1;
-        width: 100%;
-        max-width: calc(var(--page-width) + 2 * var(--space-6));
-        margin-inline: auto;
-        padding: var(--space-16) var(--page-gutter) var(--space-24);
-      }
-
-      .layout-main--wide {
-        max-width: calc(var(--page-width-wide) + 2 * var(--space-6));
-      }
-
-      /* Landing pages paint their own bands edge to edge. */
-      .layout-main--bleed {
-        max-width: none;
-        margin-inline: 0;
-        padding: 0;
-      }
-
-      @media (max-width: 768px) {
-        .layout-main:not(.layout-main--bleed) {
-          padding: var(--space-10) var(--page-gutter) var(--space-16);
-        }
-      }
-    </style>
 
     <script>
       // ── Keyboard shortcuts ──────────────────────────────────────

@@ -1,0 +1,8 @@
+---
+import Layout from "../layouts/Layout.astro";
+import html from "../lib/events.html?raw";
+---
+
+<Layout title="events" side>
+  <section set:html={html} />
+</Layout>

@@ -1,100 +1,42 @@
 ---
 import { getCollection } from "astro:content";
 import Layout from "../layouts/Layout.astro";
-import HeroBand from "../components/HeroBand.astro";
-import fallKickoff from "../assets/events/fall-kickoff-carnival.png";
-import hacklanta from "../assets/events/hacklanta-26.png";
 
-// roadmap-by-year is frontmatter-only — it exists so wikilinks resolve, and it
-// renders as a card index rather than a guide, so it isn't counted.
-const guides = (await getCollection("guides")).filter(
-  (g) => g.slug !== "zero-to-hero/roadmap-by-year"
-);
-const countFor = (category: string) => guides.filter((g) => g.data.category === category).length;
-
-// The foot of the hero is a hand-picked strip, not a date sort: these are
-// the three guides worth putting in front of a first-time visitor.
-const RAIL_SLUGS = [
-  "zero-to-hero/getting-started",
-  "zero-to-hero/landing-your-first-internship",
-  "misc/second-brain-setup",
-];
-const recent = RAIL_SLUGS.map((slug) => {
-  const guide = guides.find((g) => g.slug === slug)!;
-  return {
-    // Titles stay as written, the way every other guide listing renders them.
-    title: guide.data.title,
-    category: guide.data.category.replace(/-/g, " "),
-    updated: guide.data.updated,
-    href: `/guides/${guide.slug}`,
-  };
-});
-
-const topics = ["zero-to-hero", "career", "technical", "networking", "misc"].map((slug) => ({
-  title: slug.replace(/-/g, " "),
-  href: `/guides/${slug}`,
-  count: countFor(slug),
-}));
-
-// Stubbed until there's a feed to read from. Every row goes to the members
-// site, which is where the flyers' own QR codes point.
-const year = new Date().getFullYear();
-
-// The when line runs to two rows at the column's width. It breaks between the
-// date, the time and the room — the nbsp keeps it from breaking through one.
-const events = [
-  {
-    name: "hacklanta '26",
-    when: "oct 9 – 11",
-    href: "https://hacklanta.dev",
-    image: hacklanta,
-    blurb: "progsu's biggest event of the year: a weekend hackathon with a $20k prize pool. rsvp now, slots are limited.",
-  },
-  {
-    name: "fall kickoff carnival",
-    when: "sep 17 · 5:30 pm · urban life lobby",
-    href: "https://members.progsu.com/events/fall-kickoff-carnival",
-    image: fallKickoff,
-    blurb: "$1,000 in prizes and a free macbook giveaway.",
-  },
-];
-
-const eventsCta = {
-  label: "join the members platform →",
-  href: "https://members.progsu.com",
-  blurb:
-    "stay up to date on every progsu event and get placed into our exclusive recruiter pipeline.",
-};
+const recent = (await getCollection("guides"))
+  .filter((guide) => guide.slug !== "zero-to-hero/roadmap-by-year")
+  .sort((a, b) => b.data.updated.getTime() - a.data.updated.getTime())
+  .slice(0, 3);
 ---
 
 <Layout
   title="the gsu builders' wiki"
   description="an open wiki for gsu students breaking into tech — guides on internships, interviews, resumes, and networking, written by students who've been through it."
-  fullBleed
+  rail
 >
-  <HeroBand
-    eyebrow="an open wiki · by progsu"
-    title={'the open wiki for <br><span class="hero__accent">breaking into tech.</span>'}
-    subtitle="knowledge from engineers who landed faang, quant, research, and beyond. take what helps."
-    topicsLabel="browse"
-    topics={topics}
-    eventLabel="upcoming progsu events"
-    events={events}
-    eventsCta={eventsCta}
-    railLabel="recently updated"
-    recent={recent}
-    colophon={`© ${year} progsu`}
-  >
-    <a class="btn btn--brand btn--lg" href="/guides"> start reading → </a>
-  </HeroBand>
+  <section>
+    <h1>the open wiki for<br /><em>breaking into tech.</em></h1>
+    <p>knowledge from engineers who landed faang, quant, research, and beyond. take what helps.</p>
+    <a class="btn" href="/guides">start reading →</a>
+    <div class="stage">
+      <canvas id="c" aria-label="3D hands typing on a keyboard"></canvas>
+    </div>
+    <h2>recently updated</h2>
+    <div class="row">
+      {
+        recent.map((guide) => (
+          <a class="card" href={`/guides/${guide.slug}`}>
+            <small>
+              {guide.data.category.replaceAll("-", " ")} ·{" "}
+              {guide.data.updated.toISOString().slice(0, 10)}
+            </small>
+            <b>{guide.data.title}</b>
+          </a>
+        ))
+      }
+    </div>
+  </section>
 </Layout>
 
-<style>
-  @media (max-width: 640px) {
-    /* Mobile hit target: the hero button goes full width. */
-    .btn--lg {
-      width: 100%;
-      min-height: 44px;
-    }
-  }
-</style>
+<script>
+  import "../scripts/scene.js";
+</script>

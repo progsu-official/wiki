@@ -6,6 +6,7 @@ export const SITE_DESCRIPTION =
 // back in the moment that directory loses its underscore.
 export const NAV_LINKS = [
   { label: "guides", href: "/guides" },
+  { label: "events", href: "/events" },
   { label: "progsu.com", href: "https://progsu.com" },
 ] as const;
 

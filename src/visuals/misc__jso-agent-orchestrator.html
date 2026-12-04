@@ -1,0 +1,17 @@
+<a class="back" href="/guides/misc">← misc</a><div class="head"><div><h1>JSO: an agent that runs your whole dev workflow</h1><p>2 min read · by John Sang · updated August 19, 2026</p></div><img class="art" data-asset="code" alt="" src="/art/code.png"></div><h3>the loop</h3><div class="flow"><div class="node"><small>1</small><b>scope</b></div><div class="node"><small>2</small><b>implement</b><span>small diffs</span></div><div class="node"><small>3</small><b>test</b><span>debugger fixes failures</span></div><div class="node"><small>4</small><b>draft PR</b></div></div><div class="orig"><p><a href="https://github.com/JohnSang16/jso">JohnSang16/jso</a> on GitHub.</p>
+<p>A real dev task isn't just "write the code." Done properly it's scoping the ticket, implementing it, testing it, debugging when something breaks, and drafting the PR, every single time. Skip a step and you ship a half-workflow: unscoped, untested, or undocumented. Doing all of that thoroughly, on every ticket, is exactly the kind of tedious, repeatable work that can be automated. That's why I built JSO.</p>
+<h2>install it and run it</h2>
+<pre><code>claude plugin marketplace add JohnSang16/jso
+claude plugin install jso@jso-marketplace
+</code></pre>
+<p>restart claude code so the skill and the <code>jso-debugger</code> subagent register, then just hand it a ticket like you would a teammate, no separate command to learn.</p>
+<h2>how it solves it</h2>
+<p>JSO is a terminal-native agent orchestrator: hand it a ticket, and it works through that whole loop itself, gated at every step that actually matters.</p>
+<ul>
+<li><strong>scopes the ticket</strong> before writing anything, using a bundled <code>jso:scope</code> skill, a scoping interview (one-liner, success criteria, definition of done, risks) that runs before anything substantial gets built, so you're not guessing at requirements mid-implementation</li>
+<li><strong>implements with minimal diffs</strong>, the smallest correct change instead of a sprawling rewrite. it leans on an optional external dependency, <a href="https://github.com/DietrichGebert/ponytail">ponytail</a>, to enforce that lazy-build discipline in more detail and save time on diffs; if ponytail isn't installed, JSO falls back to the same discipline built in</li>
+<li><strong>runs tests</strong>, and hands failures to <code>jso-debugger</code>, a separate subagent that fixes the root cause with a minimal diff and re-runs tests on its own</li>
+<li><strong>drafts the PR</strong> using real templates, not a generic one-size-fits-all summary</li>
+<li><strong>gates every risky step</strong> (spawning a parallel run, pushing, merging) behind a yes, nothing ships silently</li>
+</ul>
+<p class="note"><a href="https://github.com/progsu-official/vault/blob/main/misc/jso-agent-orchestrator.md">edit in the vault →</a></p></div>
